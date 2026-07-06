@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uditha Balalla — Portfolio</title>
+  <meta name="description" content="A story told through an ink-painted sakura tree. Cross the water, climb the branches." />
+  <meta name="theme-color" content="#efe9dc" />
+  <meta property="og:title" content="Uditha Balalla — Portfolio" />
+  <meta property="og:description" content="A story told through an ink-painted sakura tree. Cross the water, climb the branches." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/bg/scene-og.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Shippori+Mincho:wght@400;500;700&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+
+  <!-- ══ Loader : enso circle ══ -->
+  <div id="loader">
+    <svg viewBox="0 0 120 120" class="enso">
+      <path d="M 60 14 A 46 46 0 1 0 96 32" fill="none" />
+    </svg>
+    <p class="loader-word">物語<span>— a story —</span></p>
+  </div>
+
+  <!-- ══ WebGL canvas (fixed, behind everything) ══ -->
+  <canvas id="scene"></canvas>
+
+  <!-- ══ Washi paper grain overlay ══ -->
+  <div class="washi" aria-hidden="true"></div>
+
+  <!-- ══ Ink brush cursor ══ -->
+  <div id="cursor" aria-hidden="true"><span class="c-dot"></span></div>
+
+  <!-- ══ Blossom project modal ══ -->
+  <div id="bloom-modal" aria-hidden="true">
+    <div class="bm-card">
+      <span class="bm-kanji">花</span>
+      <span class="bm-index"></span>
+      <h3 class="bm-title"></h3>
+      <p class="bm-tag"></p>
+      <p class="bm-desc"></p>
+      <a class="bm-link" href="#" target="_blank" rel="noreferrer">view project</a>
+      <button class="bm-close" type="button">閉&ensp;close</button>
+    </div>
+  </div>
+
+  <!-- ══ Fixed UI chrome ══ -->
+  <header id="chrome">
+    <div class="brand"><span class="kanji">桜</span> UDITHA BALALLA</div>
+    <nav id="waypoints">
+      <button data-to="hero"    class="active">river</button>
+      <button data-to="journey">roots</button>
+      <button data-to="skills"> leaves</button>
+      <button data-to="projects">blossoms</button>
+      <button data-to="contact">canopy</button>
+    </nav>
+  </header>
+
+  <div id="scroll-hint"><span></span>scroll to climb</div>
+
+  <!-- ══ Approach quotes (crossing the water) ══ -->
+  <div id="quotes" aria-hidden="true"></div>
+
+  <!-- ══ Story overlays ══ -->
+  <main id="story">
+
+    <section class="panel" id="panel-hero" data-key="hero">
+      <div class="panel-inner center hero-inner">
+        <p class="over-title">portfolio of</p>
+        <h1>Uditha Balalla</h1>
+        <p class="sub">Full-stack developer &amp; creative engineer.<br/>Cross the water — every branch holds a piece of my story.</p>
+      </div>
+      <p class="vertical-kanji" aria-hidden="true">桜の木の物語</p>
+    </section>
+
+    <section class="panel" id="panel-journey" data-key="journey">
+      <span class="chapter-kanji" aria-hidden="true">根</span>
+      <div class="panel-inner left">
+        <p class="over-title">the roots — journey</p>
+        <h2>Where it began</h2>
+        <ol id="timeline"></ol>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-skills" data-key="skills">
+      <span class="chapter-kanji" aria-hidden="true">葉</span>
+      <div class="panel-inner right">
+        <p class="over-title">the leaves — skills</p>
+        <h2>What I work with</h2>
+        <div id="skill-groups"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-projects" data-key="projects">
+      <span class="chapter-kanji" aria-hidden="true">花</span>
+      <div class="panel-inner left">
+        <p class="over-title">the blossoms — selected work</p>
+        <h2>Things I've built</h2>
+        <div id="project-cards"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-contact" data-key="contact">
+      <span class="chapter-kanji centered" aria-hidden="true">縁</span>
+      <div class="panel-inner center">
+        <p class="over-title">the canopy — contact</p>
+        <h2>Set a petal on the river</h2>
+        <p class="sub">If something here resonated, send a message downstream.</p>
+        <div id="contact-links"></div>
+        <p class="signature ink-reveal">— Uditha Balalla</p>
+        <p class="seal" aria-hidden="true">留</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- scroll length driver -->
+  <div id="scroll-space"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

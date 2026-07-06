@@ -1,0 +1,609 @@
+/* ════════════════════════════════════════════
+   Sumi-e sakura portfolio — washi paper theme
+   ════════════════════════════════════════════ */
+
+:root {
+  /* aged Japanese anime canvas — warm cream, charcoal ink, muted crimson */
+  --paper:      #efe9dc;
+  --paper-deep: #e4dcc9;
+  --ink:        #2e2a24;
+  --ink-soft:   #5c544a;
+  --ink-faint:  #9d9382;
+  --sakura:     #b8524a;  /* dusty vermilion accent */
+  --sakura-deep:#8e332c;  /* banner crimson */
+  --moss:       #877f66;
+  --serif: "Cormorant Garamond", "Shippori Mincho", serif;
+  --jp:    "Shippori Mincho", serif;
+  --mono:  "IBM Plex Mono", monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: auto; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  overflow-x: hidden;
+}
+
+/* ── canvas + paper grain ─────────────────── */
+#scene {
+  position: fixed; inset: 0;
+  width: 100vw; height: 100vh;
+  display: block;
+  z-index: 1;
+}
+
+.washi {
+  position: fixed; inset: -50px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.52 0 0 0 0 0.45 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* vignette + warm stain, like an old hanging scroll */
+.washi::after {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(96, 78, 52, 0.16) 100%),
+    linear-gradient(180deg, rgba(96, 78, 52, 0.05), transparent 20%, transparent 82%, rgba(96, 78, 52, 0.07));
+}
+
+/* ── loader ───────────────────────────────── */
+#loader {
+  position: fixed; inset: 0;
+  z-index: 100;
+  background: var(--paper);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 1.4rem;
+}
+.enso { width: 96px; height: 96px; }
+.enso path {
+  stroke: var(--ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 290;
+  stroke-dashoffset: 290;
+  animation: enso-draw 1.6s cubic-bezier(.5, 0, .3, 1) forwards;
+}
+@keyframes enso-draw { to { stroke-dashoffset: 20; } }
+.loader-word {
+  font-family: var(--jp);
+  font-size: 1.35rem;
+  letter-spacing: 0.5em;
+  color: var(--ink-soft);
+  display: flex; flex-direction: column; align-items: center; gap: .4rem;
+}
+.loader-word span {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.35em;
+  color: var(--ink-faint);
+}
+
+/* ── ink-writing header reveal ── */
+.ink-reveal {
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(100deg, currentColor 42%, rgba(0, 0, 0, 0) 58%);
+  background-size: 240% 100%;
+  background-position: 100% 0; /* hidden until its chapter arrives */
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ── fixed chrome ─────────────────────────── */
+#chrome {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 20;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.6rem clamp(1.4rem, 4vw, 3.4rem);
+}
+.brand {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.42em;
+  color: var(--ink);
+  display: flex; align-items: center; gap: .7rem;
+}
+.brand .kanji {
+  font-family: var(--jp);
+  font-size: 1.25rem;
+  color: var(--sakura-deep);
+}
+#waypoints { display: flex; gap: 1.6rem; }
+#waypoints button {
+  appearance: none; border: 0; background: none;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  cursor: pointer;
+  padding: .3rem 0;
+  border-bottom: 1px solid transparent;
+  transition: color .35s, border-color .35s;
+}
+#waypoints button:hover { color: var(--ink); }
+#waypoints button.active {
+  color: var(--sakura-deep);
+  border-bottom-color: var(--sakura-deep);
+}
+
+#scroll-hint {
+  position: fixed; bottom: 2rem; left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.3em;
+  color: var(--ink-soft);
+  display: flex; align-items: center; gap: .8rem;
+  pointer-events: none;
+}
+#scroll-hint span {
+  display: block; width: 1px; height: 34px;
+  background: var(--ink-soft);
+  animation: hint 2.2s ease-in-out infinite;
+  transform-origin: top;
+}
+@keyframes hint {
+  0%, 100% { transform: scaleY(0.3); opacity: .4; }
+  50%      { transform: scaleY(1);   opacity: 1; }
+}
+
+/* ── approach quotes ──────────────────────── */
+#quotes {
+  position: fixed; inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+.quote {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 1.3rem;
+  opacity: 0;
+  visibility: hidden;
+}
+/* soft paper glow so the ink reads over the painting */
+.quote::before {
+  content: "";
+  position: absolute;
+  width: min(70vw, 720px); height: 40vh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(239, 233, 220, 0.75), rgba(239, 233, 220, 0) 72%);
+}
+.q-jp {
+  position: relative;
+  font-family: var(--jp);
+  font-weight: 500;
+  font-size: clamp(2.1rem, 6vw, 4.2rem);
+  letter-spacing: 0.32em;
+  text-indent: 0.32em; /* balance the tracking */
+  color: var(--ink);
+}
+.q-en {
+  position: relative;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(0.95rem, 1.6vw, 1.2rem);
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+.q-mark {
+  position: relative;
+  width: 34px; height: 2px;
+  background: var(--sakura-deep);
+  opacity: 0.85;
+}
+
+/* ── story panels ─────────────────────────── */
+#scroll-space { position: relative; z-index: 0; }
+
+.panel {
+  position: fixed; inset: 0;
+  z-index: 10;
+  display: flex; align-items: center;
+  padding: 0 clamp(1.4rem, 6vw, 6rem);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.panel.visible { pointer-events: auto; }
+
+.panel-inner { max-width: 560px; }
+.panel-inner.right  { margin-left: auto; }
+.panel-inner.center { margin: 0 auto; text-align: center; }
+
+/* soft paper halo behind the centred contact text, so it stays legible
+   over the now-dense sakura canopy without a hard card */
+#panel-contact .panel-inner { position: relative; }
+#panel-contact .panel-inner::before {
+  content: "";
+  position: absolute;
+  inset: -14% -18%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(239, 233, 220, 0.86) 0%,
+    rgba(239, 233, 220, 0.6) 52%,
+    rgba(239, 233, 220, 0) 78%
+  );
+}
+
+.hero-inner { max-width: 680px; text-align: center; }
+
+/* huge, near-invisible kanji watermark per chapter */
+.chapter-kanji {
+  position: absolute;
+  top: 50%; left: 4vw;
+  transform: translateY(-50%);
+  font-family: var(--jp);
+  font-size: clamp(14rem, 26vw, 26rem);
+  line-height: 1;
+  color: var(--ink);
+  opacity: 0.045;
+  pointer-events: none;
+  user-select: none;
+}
+#panel-skills .chapter-kanji { left: auto; right: 4vw; }
+.chapter-kanji.centered {
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* stage direction: where we are in the crossing */
+.q-stage {
+  position: relative;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* kanji numeral counter above each quote */
+.q-idx {
+  position: relative;
+  font-family: var(--jp);
+  font-size: 0.85rem;
+  letter-spacing: 0.4em;
+  color: var(--sakura-deep);
+}
+.q-idx span { color: var(--ink-faint); }
+
+.over-title {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--sakura-deep);
+  margin-bottom: 1.1rem;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 7vw, 5.6rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  margin-bottom: 1.4rem;
+}
+h2 {
+  font-size: clamp(2rem, 4.6vw, 3.2rem);
+  font-weight: 500;
+  line-height: 1.05;
+  margin-bottom: 1.6rem;
+}
+.sub {
+  font-size: clamp(1.02rem, 1.6vw, 1.22rem);
+  font-style: italic;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.vertical-kanji {
+  position: absolute;
+  right: clamp(1.2rem, 4vw, 3.4rem);
+  top: 50%;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  font-family: var(--jp);
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  letter-spacing: 0.55em;
+  color: var(--ink-faint);
+}
+
+/* timeline (journey) */
+#timeline { list-style: none; margin-top: .6rem; }
+#timeline li {
+  position: relative;
+  padding: 0 0 1.7rem 2rem;
+  border-left: 1px solid var(--ink-faint);
+}
+#timeline li:last-child { padding-bottom: 0; }
+#timeline li::before {
+  content: "";
+  position: absolute; left: -5px; top: 6px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--sakura);
+}
+#timeline .t-year {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.25em;
+  color: var(--sakura-deep);
+}
+#timeline h3 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: .25rem 0 .3rem;
+}
+#timeline p {
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* skills (leaves) */
+#skill-groups { display: grid; gap: 1.6rem; margin-top: .4rem; }
+.skill-group h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: .6rem;
+  display: flex; align-items: center; gap: .6rem;
+}
+.skill-group h3::before {
+  content: "❀";
+  color: var(--moss);
+  font-size: .85rem;
+}
+.skill-tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+.skill-tags span {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  padding: .38rem .8rem;
+  border: 1px solid var(--ink-faint);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  background: rgba(239, 233, 220, 0.6);
+  transition: border-color .3s, color .3s, transform .3s;
+}
+.skill-tags span:hover {
+  border-color: var(--sakura-deep);
+  color: var(--sakura-deep);
+  transform: translateY(-2px);
+}
+
+/* projects (blossoms) */
+#project-cards { display: grid; gap: 1.2rem; margin-top: .4rem; }
+.project-card {
+  position: relative;
+  padding: 1.4rem 1.6rem;
+  border: 1px solid rgba(46, 42, 36, 0.18);
+  background: rgba(239, 233, 220, 0.87);
+  backdrop-filter: blur(2px);
+  cursor: pointer;
+  transition: border-color .35s, transform .35s;
+}
+.project-card:hover {
+  border-color: var(--sakura-deep);
+  transform: translateX(6px);
+}
+.project-card .p-index {
+  position: absolute; top: 1.3rem; right: 1.4rem;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: .2em;
+  color: var(--sakura-deep);
+}
+.project-card h3 {
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin-bottom: .35rem;
+}
+.project-card .p-tag {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: .6rem;
+}
+.project-card p.p-desc {
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.project-card a {
+  display: inline-block;
+  margin-top: .8rem;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sakura-deep);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+}
+
+/* contact */
+#contact-links {
+  display: flex; gap: 2rem; justify-content: center;
+  margin-top: 2rem;
+}
+#contact-links a {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--ink-faint);
+  transition: color .3s, border-color .3s;
+}
+#contact-links a:hover {
+  color: var(--sakura-deep);
+  border-color: var(--sakura-deep);
+}
+.seal {
+  margin: 3.4rem auto 0;
+  width: 54px; height: 54px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--jp);
+  font-size: 1.5rem;
+  color: var(--paper);
+  background: var(--sakura-deep);
+  border-radius: 6px;
+  transform: rotate(-3deg);
+}
+
+/* ── ink brush cursor ─────────────────────── */
+body.no-cursor,
+body.no-cursor a,
+body.no-cursor button,
+body.no-cursor .project-card { cursor: none; }
+
+#cursor {
+  position: fixed; top: 0; left: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+}
+.c-dot {
+  display: block;
+  width: 10px; height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.8;
+  transition: transform 0.25s ease, background 0.25s ease, border-radius 0.25s ease;
+}
+#cursor.is-hot .c-dot {
+  background: var(--sakura-deep);
+  border-radius: 26%;
+  transform: scale(2.4) rotate(-6deg);
+  opacity: 0.92;
+}
+.c-trail {
+  position: fixed; top: 0; left: 0;
+  z-index: 59;
+  width: 7px; height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+/* ── blossom project modal ────────────────── */
+#bloom-modal {
+  position: fixed; inset: 0;
+  z-index: 40;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(46, 42, 36, 0.18);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  visibility: hidden;
+}
+.bm-card {
+  position: relative;
+  width: min(88vw, 460px);
+  padding: 2.4rem 2.4rem 2rem;
+  background: var(--paper);
+  border: 1px solid rgba(46, 42, 36, 0.25);
+  box-shadow: 0 24px 60px rgba(46, 42, 36, 0.22);
+  overflow: hidden;
+}
+.bm-kanji {
+  position: absolute; top: -1.6rem; right: -0.8rem;
+  font-family: var(--jp);
+  font-size: 9rem;
+  line-height: 1;
+  color: var(--sakura);
+  opacity: 0.12;
+  pointer-events: none;
+}
+.bm-index {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.3em;
+  color: var(--sakura-deep);
+}
+.bm-title {
+  font-size: 1.9rem;
+  font-weight: 600;
+  margin: 0.5rem 0 0.3rem;
+}
+.bm-tag {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 0.9rem;
+}
+.bm-desc {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+.bm-link {
+  display: inline-block;
+  margin-top: 1.2rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sakura-deep);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+}
+.bm-close {
+  position: absolute; top: 1rem; right: 1.1rem;
+  appearance: none; border: 0; background: none;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+  cursor: pointer;
+  padding: 0.4rem;
+  transition: color 0.3s;
+}
+.bm-close:hover { color: var(--sakura-deep); }
+
+/* ── signature + hanko stamp ──────────────── */
+.signature {
+  margin-top: 2.6rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+.seal { margin-top: 1.1rem; opacity: 0; }
+
+/* ── reduced motion ───────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  #scroll-hint span { animation: none; }
+  .seal { opacity: 1; }
+  #cursor, .c-trail { display: none; }
+}
+
+/* ── responsive ───────────────────────────── */
+@media (max-width: 760px) {
+  #waypoints { display: none; }
+  .panel-inner { max-width: 100%; }
+  .vertical-kanji { display: none; }
+  #boat { left: 70%; }
+}
